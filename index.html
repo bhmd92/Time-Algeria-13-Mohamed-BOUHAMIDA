@@ -182,11 +182,12 @@
       color: var(--gold);
       font-weight: 600;
       font-variant-numeric: tabular-nums;
+      line-height: 1.5;
     }
     .converted-result.reverse-result {
       color: var(--reverse-green);
       font-weight: 700;
-      font-size: 1.18rem;
+      font-size: 1.05rem;
     }
     .converted-result.error {
       color: var(--danger);
@@ -206,7 +207,7 @@
         font-size: 1.02rem;
       }
       .converted-result.reverse-result {
-        font-size: 1.06rem;
+        font-size: 0.98rem;
       }
     }
   </style>
@@ -378,8 +379,17 @@
         return;
       }
 
+      const pastFormatted = formatMillionsYears(calcPastYears(selectedUtc));
+      const gregorianStr = new Intl.DateTimeFormat("ar-DZ-u-nu-latn", {
+        timeZone: "UTC",
+        weekday: "long",
+        year: "numeric",
+        month: "long",
+        day: "numeric"
+      }).format(selectedUtc);
+
       outEl.classList.remove("error");
-      outEl.textContent = formatMillionsYears(calcPastYears(selectedUtc));
+      outEl.textContent = `${pastFormatted} هو ما يقابل يوم ${gregorianStr}`;
     }
 
     const reverseInputEl = document.getElementById("past-millions-input");
@@ -425,6 +435,7 @@
         return;
       }
 
+      const displayMillions = trimmed.endsWith(".") ? trimmed.slice(0, -1) : trimmed;
       const totalYears = millionsVal * 1000000;
       const days = totalYears / YEARS_PER_DAY;
       const resultDate = new Date(EPOCH_MS + days * MS_PER_DAY);
@@ -438,7 +449,7 @@
       }).format(resultDate);
 
       reverseOutEl.classList.remove("error");
-      reverseOutEl.textContent = gregorianStr;
+      reverseOutEl.textContent = `التاريخ الموافق لـ ${displayMillions} مليون سنة في الماضي هو: ${gregorianStr}`;
     }
 
     inputEl.addEventListener("input", () => {
