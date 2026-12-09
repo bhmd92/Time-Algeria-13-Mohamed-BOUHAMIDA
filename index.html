@@ -265,7 +265,8 @@
   </div>
 
   <script>
-    const EPOCH_MS = Date.UTC(2010, 4, 10, 0, 0, 0); // 10 May 2010
+    const ALGIERS_UTC_OFFSET_MS = 3600000; // توقيت الجزائر UTC+1
+    const EPOCH_MS = Date.UTC(2010, 4, 10, 0, 0, 0) - ALGIERS_UTC_OFFSET_MS; // 10 May 2010 00:00:00 Africa/Algiers
     const MS_PER_DAY = 86400000;
     const YEARS_PER_DAY = 1000;
     const HIJRI_OFFSET_DAYS = -1; // ضبط التقويم الهجري ليوافق 26 جمادى الآخرة 1448 هـ
@@ -371,22 +372,22 @@
       }
 
       const [y, m, d] = inputEl.value.split("-").map(Number);
-      const selectedUtc = new Date(Date.UTC(y, m - 1, d, 0, 0, 0));
+      const selectedAlgiersMidnight = new Date(Date.UTC(y, m - 1, d, 0, 0, 0) - ALGIERS_UTC_OFFSET_MS);
 
-      if (selectedUtc.getTime() < EPOCH_MS) {
+      if (selectedAlgiersMidnight.getTime() < EPOCH_MS) {
         outEl.classList.add("error");
         outEl.textContent = "لا يمكن تحويل تاريخ قبل 10 ماي 2010";
         return;
       }
 
-      const pastFormatted = formatMillionsYears(calcPastYears(selectedUtc));
+      const pastFormatted = formatMillionsYears(calcPastYears(selectedAlgiersMidnight));
       const gregorianStr = new Intl.DateTimeFormat("ar-DZ-u-nu-latn", {
-        timeZone: "UTC",
+        timeZone: "Africa/Algiers",
         weekday: "long",
         year: "numeric",
         month: "long",
         day: "numeric"
-      }).format(selectedUtc);
+      }).format(selectedAlgiersMidnight);
 
       outEl.classList.remove("error");
       outEl.textContent = `${pastFormatted} هو ما يقابل يوم ${gregorianStr}`;
@@ -441,7 +442,7 @@
       const resultDate = new Date(EPOCH_MS + days * MS_PER_DAY);
 
       const gregorianStr = new Intl.DateTimeFormat("ar-DZ-u-nu-latn", {
-        timeZone: "UTC",
+        timeZone: "Africa/Algiers",
         weekday: "long",
         year: "numeric",
         month: "long",
